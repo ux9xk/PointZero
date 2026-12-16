@@ -9,19 +9,22 @@ const DIFFICULTY_CONFIG = {
   easy: {
     label: '簡單 (0.8x)',
     radius: 34,
-    speed: 0,
+    minSpeed: 0,
+    maxSpeed: 0,
     multiplier: 0.8
   },
   medium: {
     label: '中等 (1.0x)',
     radius: 25,
-    speed: 0,
+    minSpeed: 0,
+    maxSpeed: 0,
     multiplier: 1.0
   },
   hard: {
     label: '困難 (1.5x)',
     radius: 18,
-    speed: 2.6,
+    minSpeed: 1.5, // 困難模式最低速度
+    maxSpeed: 4.2, // 困難模式最高速度
     multiplier: 1.5
   }
 };
@@ -29,18 +32,31 @@ const DIFFICULTY_CONFIG = {
 let currentDifficulty = 'medium';
 
 class Target {
-  constructor(x, y, radius, color, vx = 0, vy = 0) {
+  constructor(x, y, radius, color, vx = 0, vy = 0, isHard = false) {
     this.x = x;
     this.y = y;
     this.radius = radius;
     this.color = color;
     this.vx = vx;
     this.vy = vy;
+    this.isHard = isHard;
   }
 
-  // 更新位置（困難模式移動並碰壁反彈）
+  // 更新位置（困難模式隨機變速與碰壁反彈）
   update() {
     if (this.vx === 0 && this.vy === 0) return;
+
+    // 困難模式下，每幀有小機率隨機微調速度與方向，增加不可預測性
+    if (this.isHard && Math.random() < 0.025) {
+      const config = DIFFICULTY_CONFIG.hard;
+      const newSpeed = config.minSpeed + Math.random() * (config.maxSpeed - config.minSpeed);
+      const currentAngle = Math.atan2(this.vy, this.vx);
+      const angleOffset = (Math.random() - 0.5) * 1.2; // 隨機偏轉角度
+      const newAngle = currentAngle + angleOffset;
+
+      this.vx = Math.cos(newAngle) * newSpeed;
+      this.vy = Math.sin(newAngle) * newSpeed;
+    }
 
     this.x += this.vx;
     this.y += this.vy;
@@ -105,13 +121,17 @@ function spawnTarget() {
 
   let vx = 0;
   let vy = 0;
-  if (config.speed > 0) {
+  const isHard = currentDifficulty === 'hard';
+
+  if (config.maxSpeed > 0) {
+    // 在 minSpeed 與 maxSpeed 之間隨機抽取速度
+    const randomSpeed = config.minSpeed + Math.random() * (config.maxSpeed - config.minSpeed);
     const angle = Math.random() * Math.PI * 2;
-    vx = Math.cos(angle) * config.speed;
-    vy = Math.sin(angle) * config.speed;
+    vx = Math.cos(angle) * randomSpeed;
+    vy = Math.sin(angle) * randomSpeed;
   }
 
-  targets.push(new Target(x, y, radius, '#FF4655', vx, vy));
+  targets.push(new Target(x, y, radius, '#FF4655', vx, vy, isHard));
 }
 
 // 繪製高辨識度自訂準星
