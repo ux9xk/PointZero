@@ -6,8 +6,8 @@
 }
 
 body {
-  background-color: #0D0F12; /* 基底色 */
-  color: #C0C0C0;            /* 主色 */
+  background-color: #0D0F12;
+  color: #C0C0C0;
   font-family: 'Segoe UI', sans-serif;
   display: flex;
   flex-direction: column;
@@ -23,7 +23,7 @@ body {
   gap: 30px;
   font-size: 1.2rem;
   font-weight: bold;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   background: #15181E;
   border: 1px solid rgba(192, 192, 192, 0.25);
   padding: 10px 25px;
@@ -32,8 +32,34 @@ body {
 }
 
 .hud-item span {
-  color: #00F0FF; /* 點綴色：電競青藍 */
+  color: #00F0FF;
   text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+}
+
+/* 靈敏度調整列 */
+.sensitivity-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 6px 20px;
+  background: #15181E;
+  border: 1px solid rgba(192, 192, 192, 0.25);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.sensitivity-bar span {
+  color: #00F0FF;
+  font-weight: bold;
+  display: inline-block;
+  width: 40px;
+  text-align: right;
+}
+
+.sensitivity-bar input[type="range"] {
+  accent-color: #FF4655;
+  cursor: pointer;
 }
 
 /* Canvas 畫布區域 */
@@ -45,11 +71,16 @@ body {
 
 canvas {
   background-color: #090A0D;
-  border: 2px solid #C0C0C0; /* 主色邊框 */
+  border: 2px solid #C0C0C0;
   border-radius: 12px;
   cursor: crosshair;
   display: block;
   box-shadow: 0 0 20px rgba(0, 240, 255, 0.08);
+}
+
+/* 鎖定游標時隱藏原生游標，改用 Canvas 自訂準星 */
+canvas.locked {
+  cursor: none;
 }
 
 /* 面板遮罩 (Overlays) */
@@ -64,14 +95,20 @@ canvas {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   border-radius: 12px;
+  padding: 20px;
 }
 
 .overlay h1 {
   color: #C0C0C0;
   letter-spacing: 2px;
   text-shadow: 0 0 12px rgba(192, 192, 192, 0.3);
+}
+
+.hint-text {
+  font-size: 0.9rem;
+  color: rgba(192, 192, 192, 0.75);
 }
 
 .overlay p span {
@@ -87,7 +124,7 @@ button {
   padding: 12px 32px;
   font-size: 1.1rem;
   font-weight: bold;
-  background: #FF4655; /* 點綴色：戰術紅 */
+  background: #FF4655;
   color: #FFFFFF;
   border: 1px solid #FF4655;
   border-radius: 6px;
@@ -103,12 +140,13 @@ button:hover {
   border-color: #00F0FF;
   box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
 }
+
 /* 分數分級評價區塊 */
 .rank-feedback {
   text-align: center;
   max-width: 85%;
   padding: 12px 20px;
-  background: rgba(21, 24, 30, 0.9);
+  background: rgba(21, 24, 30, 0.95);
   border: 1px solid rgba(192, 192, 192, 0.3);
   border-radius: 8px;
   font-size: 1.05rem;
@@ -134,25 +172,4 @@ button:hover {
   background: #00F0FF;
   color: #0D0F12;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
-}
-.sensitivity-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 6px 18px;
-  background: #15181E;
-  border: 1px solid rgba(192, 192, 192, 0.25);
-  border-radius: 8px;
-  font-size: 0.95rem;
-}
-
-.sensitivity-bar span {
-  color: #00F0FF;
-  font-weight: bold;
-}
-
-/* 遊戲進行中隱藏系統游標，改由 Canvas 畫出準心 */
-canvas.locked {
-  cursor: none;
 }

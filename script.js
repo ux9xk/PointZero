@@ -1,6 +1,7 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+// 固定 Canvas 像素解析度
 canvas.width = 800;
 canvas.height = 500;
 
@@ -45,6 +46,7 @@ if (sensInput) {
   });
 }
 
+// 隨機生成新目標
 function spawnTarget() {
   const radius = 25;
   const x = Math.random() * (canvas.width - radius * 4) + radius * 2;
@@ -52,23 +54,32 @@ function spawnTarget() {
   targets.push(new Target(x, y, radius, '#FF4655'));
 }
 
-// 繪製自訂準星
+// 繪製高辨識度自訂準星（取代鎖定後的系統游標）
 function drawCrosshair() {
   ctx.save();
   ctx.strokeStyle = '#00F0FF';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = '#00F0FF';
+  ctx.shadowBlur = 6;
 
-  const size = 10;
+  const size = 12;
+  const gap = 3;
+
   ctx.beginPath();
   ctx.moveTo(crosshairX - size, crosshairY);
+  ctx.lineTo(crosshairX - gap, crosshairY);
+  ctx.moveTo(crosshairX + gap, crosshairY);
   ctx.lineTo(crosshairX + size, crosshairY);
   ctx.moveTo(crosshairX, crosshairY - size);
+  ctx.lineTo(crosshairX, crosshairY - gap);
+  ctx.moveTo(crosshairX, crosshairY + gap);
   ctx.lineTo(crosshairX, crosshairY + size);
   ctx.stroke();
 
+  ctx.shadowBlur = 0;
   ctx.beginPath();
   ctx.arc(crosshairX, crosshairY, 2, 0, Math.PI * 2);
-  ctx.fillStyle = '#FF4655';
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
   ctx.restore();
 }
@@ -82,13 +93,13 @@ function render() {
   // 1. 畫出所有目標
   targets.forEach(target => target.draw());
 
-  // 2. 畫出準星（一定要放在目標之後，才會疊在最上層）
+  // 2. 畫出準星（疊在最上層）
   drawCrosshair();
 
   requestAnimationFrame(render);
 }
 
-// 滑鼠移動更新準星位置
+// 監聽滑鼠移動，依靈敏度更新準星座標
 document.addEventListener('mousemove', (e) => {
   if (!isPlaying) return;
 
@@ -108,7 +119,7 @@ document.addEventListener('mousemove', (e) => {
 canvas.addEventListener('mousedown', () => {
   if (!isPlaying) return;
 
-  // 若未鎖定游標，點擊畫布時自動鎖定
+  // 若中途按過 ESC 解除鎖定，點擊畫布時自動重新鎖定以恢復靈敏度
   if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
     canvas.requestPointerLock();
   }
@@ -161,12 +172,11 @@ function startGame() {
   targets = [];
   isPlaying = true;
 
-  // 準星回到畫布正中央並隱藏原生游標
+  // 準星回到正中央並隱藏系統游標
   crosshairX = canvas.width / 2;
   crosshairY = canvas.height / 2;
   canvas.classList.add('locked');
 
-  // 按下開始按鈕時直接請求鎖定游標
   if (canvas.requestPointerLock) {
     canvas.requestPointerLock();
   }
