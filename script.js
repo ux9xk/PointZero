@@ -1,16 +1,65 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-// 固定 Canvas 像素解析度
 canvas.width = 800;
 canvas.height = 500;
 
+// 難度設定檔
+const DIFFICULTY_CONFIG = {
+  easy: {
+    label: '簡單 (0.8x)',
+    radius: 34,
+    speed: 0,
+    multiplier: 0.8
+  },
+  medium: {
+    label: '中等 (1.0x)',
+    radius: 25,
+    speed: 0,
+    multiplier: 1.0
+  },
+  hard: {
+    label: '困難 (1.5x)',
+    radius: 18,
+    speed: 2.6,
+    multiplier: 1.5
+  }
+};
+
+let currentDifficulty = 'medium';
+
 class Target {
-  constructor(x, y, radius, color) {
+  constructor(x, y, radius, color, vx = 0, vy = 0) {
     this.x = x;
     this.y = y;
     this.radius = radius;
     this.color = color;
+    this.vx = vx;
+    this.vy = vy;
+  }
+
+  // 更新位置（困難模式移動並碰壁反彈）
+  update() {
+    if (this.vx === 0 && this.vy === 0) return;
+
+    this.x += this.vx;
+    this.y += this.vy;
+
+    if (this.x - this.radius <= 0) {
+      this.x = this.radius;
+      this.vx *= -1;
+    } else if (this.x + this.radius >= canvas.width) {
+      this.x = canvas.width - this.radius;
+      this.vx *= -1;
+    }
+
+    if (this.y - this.radius <= 0) {
+      this.y = this.radius;
+      this.vy *= -1;
+    } else if (this.y + this.radius >= canvas.height) {
+      this.y = canvas.height - this.radius;
+      this.vy *= -1;
+    }
   }
 
   draw() {
@@ -46,15 +95,37 @@ if (sensInput) {
   });
 }
 
-// 隨機生成新目標
+// 難度按鈕切換監聽
+const diffButtons = document.querySelectorAll('.diff-btn');
+diffButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (isPlaying) return; // 遊戲進行中不切換難度
+    diffButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentDifficulty = btn.dataset.diff;
+  });
+});
+
+// 依目前難度生成新目標
 function spawnTarget() {
-  const radius = 25;
-  const x = Math.random() * (canvas.width - radius * 4) + radius * 2;
-  const y = Math.random() * (canvas.height - radius * 4) + radius * 2;
-  targets.push(new Target(x, y, radius, '#FF4655'));
+  const config = DIFFICULTY_CONFIG[currentDifficulty];
+  const radius = config.radius;
+  const margin = radius * 2 + 10;
+  const x = Math.random() * (canvas.width - margin * 2) + margin;
+  const y = Math.random() * (canvas.height - margin * 2) + margin;
+
+  let vx = 0;
+  let vy = 0;
+  if (config.speed > 0) {
+    const angle = Math.random() * Math.PI * 2;
+    vx = Math.cos(angle) * config.speed;
+    vy = Math.sin(angle) * config.speed;
+  }
+
+  targets.push(new Target(x, y, radius, '#FF4655', vx, vy));
 }
 
-// 繪製高辨識度自訂準星（取代鎖定後的系統游標）
+// 繪製高辨識度自訂準星
 function drawCrosshair() {
   ctx.save();
   ctx.strokeStyle = '#00F0FF';
@@ -90,16 +161,19 @@ function render() {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // 1. 畫出所有目標
-  targets.forEach(target => target.draw());
+  // 1. 更新並繪製所有目標
+  targets.forEach(target => {
+    target.update();
+    target.draw();
+  });
 
-  // 2. 畫出準星（疊在最上層）
+  // 2. 繪製準星
   drawCrosshair();
 
   requestAnimationFrame(render);
 }
 
-// 監聽滑鼠移動，依靈敏度更新準星座標
+// 監聽滑鼠移動
 document.addEventListener('mousemove', (e) => {
   if (!isPlaying) return;
 
@@ -119,13 +193,13 @@ document.addEventListener('mousemove', (e) => {
 canvas.addEventListener('mousedown', () => {
   if (!isPlaying) return;
 
-  // 若中途按過 ESC 解除鎖定，點擊畫布時自動重新鎖定以恢復靈敏度
   if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
     canvas.requestPointerLock();
   }
 
   totalShots++;
   let hit = false;
+  const multiplier = DIFFICULTY_CONFIG[currentDifficulty].multiplier;
 
   for (let i = targets.length - 1; i >= 0; i--) {
     const t = targets[i];
@@ -134,7 +208,7 @@ canvas.addEventListener('mousedown', () => {
     if (distance <= t.radius) {
       hit = true;
       hits++;
-      score += 100;
+      score += Math.round(100 * multiplier);
       targets.splice(i, 1);
       spawnTarget();
       playHitAudio();
@@ -172,7 +246,6 @@ function startGame() {
   targets = [];
   isPlaying = true;
 
-  // 準星回到正中央並隱藏系統游標
   crosshairX = canvas.width / 2;
   crosshairY = canvas.height / 2;
   canvas.classList.add('locked');
@@ -210,12 +283,12 @@ function endGame() {
   targets = [];
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // 解除游標鎖定並恢復顯示系統游標
   canvas.classList.remove('locked');
   if (document.pointerLockElement && document.exitPointerLock) {
     document.exitPointerLock();
   }
 
+  document.getElementById('finalDifficulty').textContent = DIFFICULTY_CONFIG[currentDifficulty].label;
   document.getElementById('finalScore').textContent = score;
   const accuracy = totalShots === 0 ? 0 : Math.round((hits / totalShots) * 100);
   document.getElementById('finalAccuracy').textContent = accuracy + '%';
@@ -238,7 +311,7 @@ function endGame() {
       `;
     } else {
       feedbackEl.innerHTML = `
-        <div>建議你玩</div>
+        <div>叫你去玩</div>
         <a href="https://metromaster.huangyouci.com/" target="_blank" class="rank-link">前往 MetroMaster</a>
       `;
     }

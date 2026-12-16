@@ -14,10 +14,19 @@
     <div class="hud-item">命中率: <span id="accuracy">100</span>%</div>
   </div>
 
-  <!-- 靈敏度調整列 -->
-  <div class="sensitivity-bar">
-    <label for="sensInput">靈敏度倍率: <span id="sensValue">1.00</span></label>
-    <input type="range" id="sensInput" min="0.2" max="3.0" step="0.05" value="1.0">
+  <!-- 靈敏度與難度設定列 -->
+  <div class="controls-bar">
+    <div class="control-group">
+      <label for="sensInput">靈敏度倍率: <span id="sensValue">1.00</span></label>
+      <input type="range" id="sensInput" min="0.2" max="3.0" step="0.05" value="1.0">
+    </div>
+
+    <div class="control-group difficulty-group">
+      <span>難度:</span>
+      <button type="button" class="diff-btn" data-diff="easy">簡單 (0.8x)</button>
+      <button type="button" class="diff-btn active" data-diff="medium">中等 (1.0x)</button>
+      <button type="button" class="diff-btn" data-diff="hard">困難 (1.5x)</button>
+    </div>
   </div>
 
   <!-- 遊戲區域 -->
@@ -34,6 +43,7 @@
     <!-- 結算畫面 -->
     <div id="endOverlay" class="overlay hidden">
       <h1>訓練完成</h1>
+      <p>選擇難度：<span id="finalDifficulty">中等 (1.0x)</span></p>
       <p>最終得分：<span id="finalScore">0</span></p>
       <p>命中率：<span id="finalAccuracy">0%</span></p>
       <div id="rankFeedback" class="rank-feedback"></div>
