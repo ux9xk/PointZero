@@ -95,17 +95,6 @@ if (sensInput) {
   });
 }
 
-// 難度按鈕切換監聽
-const diffButtons = document.querySelectorAll('.diff-btn');
-diffButtons.forEach(btn => {
-  btn.addEventListener('click', () => {
-    if (isPlaying) return; // 遊戲進行中不切換難度
-    diffButtons.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentDifficulty = btn.dataset.diff;
-  });
-});
-
 // 依目前難度生成新目標
 function spawnTarget() {
   const config = DIFFICULTY_CONFIG[currentDifficulty];
@@ -235,8 +224,16 @@ let timerInterval = null;
 const startOverlay = document.getElementById('startOverlay');
 const endOverlay = document.getElementById('endOverlay');
 
-document.getElementById('startBtn').addEventListener('click', startGame);
-document.getElementById('restartBtn').addEventListener('click', startGame);
+// 綁定所有難度開始按鈕（開始畫面與結算畫面共用）
+document.querySelectorAll('.diff-start-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const selectedDiff = btn.dataset.diff;
+    if (selectedDiff && DIFFICULTY_CONFIG[selectedDiff]) {
+      currentDifficulty = selectedDiff;
+    }
+    startGame();
+  });
+});
 
 function startGame() {
   score = 0;
@@ -311,7 +308,7 @@ function endGame() {
       `;
     } else {
       feedbackEl.innerHTML = `
-        <div>叫你去玩</div>
+        <div>建議你玩</div>
         <a href="https://metromaster.huangyouci.com/" target="_blank" class="rank-link">前往 MetroMaster</a>
       `;
     }
