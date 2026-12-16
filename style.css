@@ -135,3 +135,24 @@ button:hover {
   color: #0D0F12;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
 }
+.sensitivity-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 6px 18px;
+  background: #15181E;
+  border: 1px solid rgba(192, 192, 192, 0.25);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.sensitivity-bar span {
+  color: #00F0FF;
+  font-weight: bold;
+}
+
+/* 遊戲進行中隱藏系統游標，改由 Canvas 畫出準心 */
+canvas.locked {
+  cursor: none;
+}

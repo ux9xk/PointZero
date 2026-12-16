@@ -164,7 +164,7 @@ function endGame() {
     `;
   } else {
     feedbackEl.innerHTML = `
-      <div>叫你去玩</div>
+      <div>建議你玩</div>
       <a href="https://metromaster.huangyouci.com/" target="_blank" class="rank-link">前往 MetroMaster</a>
     `;
   }
@@ -213,3 +213,91 @@ function playMissAudio() {
   osc.start();
   osc.stop(audioCtx.currentTime + 0.08);
 }
+let sensitivity = 1.0;
+let crosshairX = canvas.width / 2;
+let crosshairY = canvas.height / 2;
+
+const sensInput = document.getElementById('sensInput');
+const sensValue = document.getElementById('sensValue');
+
+sensInput.addEventListener('input', (e) => {
+  sensitivity = parseFloat(e.target.value);
+  sensValue.textContent = sensitivity.toFixed(2);
+});
+
+// 繪製自訂準心
+function drawCrosshair() {
+  ctx.save();
+  ctx.strokeStyle = '#00F0FF';
+  ctx.lineWidth = 2;
+
+  const size = 10;
+  ctx.beginPath();
+  ctx.moveTo(crosshairX - size, crosshairY);
+  ctx.lineTo(crosshairX + size, crosshairY);
+  ctx.moveTo(crosshairX, crosshairY - size);
+  ctx.lineTo(crosshairX, crosshairY + size);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(crosshairX, crosshairY, 2, 0, Math.PI * 2);
+  ctx.fillStyle = '#FF4655';
+  ctx.fill();
+  ctx.restore();
+}
+
+// 滑鼠移動：若已鎖定游標，依靈敏度累加位移；否則直接跟隨游標
+document.addEventListener('mousemove', (e) => {
+  if (!isPlaying) return;
+
+  if (document.pointerLockElement === canvas) {
+    crosshairX += e.movementX * sensitivity;
+    crosshairY += e.movementY * sensitivity;
+
+    // 限制準心不要超出 Canvas 邊界
+    crosshairX = Math.max(0, Math.min(canvas.width, crosshairX));
+    crosshairY = Math.max(0, Math.min(canvas.height, crosshairY));
+  } else {
+    const rect = canvas.getBoundingClientRect();
+    crosshairX = e.clientX - rect.left;
+    crosshairY = e.clientY - rect.top;
+  }
+});
+
+// 在 render() 迴圈最後呼叫 drawCrosshair()
+// targets.forEach(target => target.draw());
+// if (isPlaying) drawCrosshair();
+
+// 點擊判定改用 (crosshairX, crosshairY)
+canvas.addEventListener('mousedown', () => {
+  if (!isPlaying) return;
+
+  // 若尚未鎖定游標，點擊時請求 Pointer Lock
+  if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+    canvas.requestPointerLock();
+  }
+
+  totalShots++;
+  let hit = false;
+
+  for (let i = targets.length - 1; i >= 0; i--) {
+    const t = targets[i];
+    const distance = Math.hypot(crosshairX - t.x, crosshairY - t.y);
+
+    if (distance <= t.radius) {
+      hit = true;
+      hits++;
+      score += 100;
+      targets.splice(i, 1);
+      spawnTarget();
+      playHitAudio();
+      break;
+    }
+  }
+
+  if (!hit) {
+    playMissAudio();
+  }
+
+  updateHUD();
+});
