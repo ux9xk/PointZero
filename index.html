@@ -37,27 +37,27 @@
         <div class="crosshair-options">
           <button type="button" class="crosshair-btn active" data-crosshair="cross" title="十字準心">
             <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <line x1="8" y1="24" x2="19" y2="24" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
-              <line x1="29" y1="24" x2="40" y2="24" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
-              <line x1="24" y1="8" x2="24" y2="19" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
-              <line x1="24" y1="29" x2="24" y2="40" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+              <line class="ch-main" x1="8" y1="24" x2="19" y2="24" stroke-width="3.5" stroke-linecap="round"/>
+              <line class="ch-main" x1="29" y1="24" x2="40" y2="24" stroke-width="3.5" stroke-linecap="round"/>
+              <line class="ch-main" x1="24" y1="8" x2="24" y2="19" stroke-width="3.5" stroke-linecap="round"/>
+              <line class="ch-main" x1="24" y1="29" x2="24" y2="40" stroke-width="3.5" stroke-linecap="round"/>
+              <circle class="ch-dot" cx="24" cy="24" r="2.5"/>
             </svg>
             <span>十字準心</span>
           </button>
 
           <button type="button" class="crosshair-btn" data-crosshair="dot" title="點準心">
             <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <circle cx="24" cy="24" r="6" fill="#00F0FF"/>
-              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+              <circle class="ch-fill" cx="24" cy="24" r="7"/>
+              <circle class="ch-dot" cx="24" cy="24" r="2.5"/>
             </svg>
             <span>點準心</span>
           </button>
 
           <button type="button" class="crosshair-btn" data-crosshair="circle" title="圓準心">
             <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <circle cx="24" cy="24" r="12" fill="none" stroke="#00F0FF" stroke-width="3"/>
-              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+              <circle class="ch-main" cx="24" cy="24" r="12" fill="none" stroke-width="3.5"/>
+              <circle class="ch-dot" cx="24" cy="24" r="2.5"/>
             </svg>
             <span>圓準心</span>
           </button>
@@ -84,42 +84,7 @@
         <span class="picker-label">準心：</span>
         <div class="crosshair-options">
           <button type="button" class="crosshair-btn active" data-crosshair="cross" title="十字準心">
-            <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
-              <line x1="8" y1="24" x2="19" y2="24" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
-              <line x1="29" y1="24" x2="40" y2="24" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
-              <line x1="24" y1="8" x2="24" y2="19" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
-              <line x1="24" y1="29" x2="24" y2="40" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
-            </svg>
-            <span>十字</span>
-          </button>
-
-          <button type="button" class="crosshair-btn" data-crosshair="dot" title="點準心">
-            <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
-              <circle cx="24" cy="24" r="6" fill="#00F0FF"/>
-              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
-            </svg>
-            <span>點</span>
-          </button>
-
-          <button type="button" class="crosshair-btn" data-crosshair="circle" title="圓準心">
-            <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
-              <circle cx="24" cy="24" r="12" fill="none" stroke="#00F0FF" stroke-width="3"/>
-              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
-            </svg>
-            <span>圓</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="diff-start-group">
-        <button type="button" class="diff-start-btn" data-diff="easy">簡單 (0.8x)</button>
-        <button type="button" class="diff-start-btn" data-diff="medium">中等 (1.0x)</button>
-        <button type="button" class="diff-start-btn" data-diff="hard">困難 (1.5x)</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="script.js"></script>
-</body>
-</html>
+            <svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
+              <line class="ch-main" x1="8" y1="24" x2="19" y2="24" stroke-width="3.5" stroke-linecap="round"/>
+              <line class="ch-main" x1="29" y1="24" x2="40" y2="24" stroke-width="3.5" stroke-linecap="round"/>
+              <line class="ch-main" x1="24" y1="8" x2="

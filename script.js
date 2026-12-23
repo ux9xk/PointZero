@@ -23,8 +23,8 @@ const DIFFICULTY_CONFIG = {
   hard: {
     label: '困難 (1.5x)',
     radius: 18,
-    minSpeed: 1.5, // 困難模式最低速度
-    maxSpeed: 4.2, // 困難模式最高速度
+    minSpeed: 1.5,
+    maxSpeed: 4.2,
     multiplier: 1.5
   }
 };
@@ -43,7 +43,6 @@ class Target {
     this.isHard = isHard;
   }
 
-  // 更新位置（困難模式隨機變速與碰壁反彈）
   update() {
     if (this.vx === 0 && this.vy === 0) return;
 
@@ -111,17 +110,30 @@ if (sensInput) {
   });
 }
 
-// 綁定所有準心圖片選項按鈕（開始與結算畫面同步更新）
-const crosshairButtons = document.querySelectorAll('.crosshair-btn');
-crosshairButtons.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const style = btn.dataset.crosshair;
-    if (!style) return;
-    currentCrosshair = style;
-    crosshairButtons.forEach(b => {
-      b.classList.toggle('active', b.dataset.crosshair === style);
-    });
-  });
+// 使用事件委派統一處理準心切換與難度開始按鈕（保證點擊有效）
+document.addEventListener('click', (e) => {
+  // 1. 準心選擇按鈕
+  const chBtn = e.target.closest('.crosshair-btn');
+  if (chBtn) {
+    const style = chBtn.dataset.crosshair;
+    if (style) {
+      currentCrosshair = style;
+      document.querySelectorAll('.crosshair-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.crosshair === style);
+      });
+    }
+    return;
+  }
+
+  // 2. 難度開始按鈕
+  const diffBtn = e.target.closest('.diff-start-btn');
+  if (diffBtn) {
+    const selectedDiff = diffBtn.dataset.diff;
+    if (selectedDiff && DIFFICULTY_CONFIG[selectedDiff]) {
+      currentDifficulty = selectedDiff;
+    }
+    startGame();
+  }
 });
 
 // 依目前難度生成新目標
@@ -153,7 +165,6 @@ function drawCrosshair() {
   ctx.shadowBlur = 6;
 
   if (currentCrosshair === 'dot') {
-    // 點準心
     ctx.beginPath();
     ctx.arc(crosshairX, crosshairY, 5, 0, Math.PI * 2);
     ctx.fillStyle = '#00F0FF';
@@ -165,7 +176,6 @@ function drawCrosshair() {
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
   } else if (currentCrosshair === 'circle') {
-    // 圓準心
     ctx.beginPath();
     ctx.arc(crosshairX, crosshairY, 10, 0, Math.PI * 2);
     ctx.strokeStyle = '#00F0FF';
@@ -178,7 +188,6 @@ function drawCrosshair() {
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
   } else {
-    // 十字準心（預設）
     ctx.strokeStyle = '#00F0FF';
     ctx.lineWidth = 2.5;
 
@@ -283,17 +292,6 @@ let timerInterval = null;
 
 const startOverlay = document.getElementById('startOverlay');
 const endOverlay = document.getElementById('endOverlay');
-
-// 綁定所有難度開始按鈕（開始畫面與結算畫面共用）
-document.querySelectorAll('.diff-start-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const selectedDiff = btn.dataset.diff;
-    if (selectedDiff && DIFFICULTY_CONFIG[selectedDiff]) {
-      currentDifficulty = selectedDiff;
-    }
-    startGame();
-  });
-});
 
 function startGame() {
   score = 0;

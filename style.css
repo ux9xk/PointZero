@@ -152,41 +152,88 @@ canvas.locked {
 }
 
 .crosshair-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  width: 86px;
-  padding: 10px 8px;
+  gap: 6px;
+  width: 96px;
+  padding: 12px 8px;
   background: #15181E;
   color: #C0C0C0;
   border: 2px solid rgba(192, 192, 192, 0.3);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: bold;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
+}
+
+/* 避免點到內部 SVG 或文字影響點擊事件 */
+.crosshair-btn svg,
+.crosshair-btn span {
+  pointer-events: none;
+}
+
+/* 預設未選中時的 SVG 準心顏色 */
+.crosshair-btn .ch-main {
+  stroke: #00F0FF;
+}
+.crosshair-btn .ch-fill {
+  fill: #00F0FF;
+}
+.crosshair-btn .ch-dot {
+  fill: #FFFFFF;
 }
 
 .crosshair-picker.compact .crosshair-btn {
   flex-direction: row;
   width: auto;
-  padding: 5px 12px;
+  padding: 6px 14px;
   gap: 6px;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
 }
 
 .crosshair-btn:hover {
-  border-color: rgba(0, 240, 255, 0.7);
+  border-color: #00F0FF;
+  background: #1D2430;
   color: #FFFFFF;
+  transform: translateY(-2px);
 }
 
+/* 選中後的強烈視覺標記：亮青藍底色 + 深色高對比圖示 + 勾選標記 */
 .crosshair-btn.active {
-  border-color: #00F0FF;
-  background: rgba(0, 240, 255, 0.12);
-  color: #00F0FF;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+  background: #00F0FF;
+  color: #0D0F12;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.75);
+  transform: translateY(-2px);
+}
+
+.crosshair-btn.active .ch-main {
+  stroke: #0D0F12;
+}
+.crosshair-btn.active .ch-fill {
+  fill: #0D0F12;
+}
+.crosshair-btn.active .ch-dot {
+  fill: #FF4655;
+}
+
+.crosshair-btn.active::after {
+  content: "✓";
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #0D0F12;
+}
+
+.crosshair-picker.compact .crosshair-btn.active::after {
+  position: static;
+  margin-left: 2px;
 }
 
 /* 難度選擇開始按鈕組 */
