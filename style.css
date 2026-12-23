@@ -15,6 +15,7 @@ body {
   justify-content: center;
   min-height: 100vh;
   overflow: hidden;
+  padding: 20px;
 }
 
 /* 頂部 HUD */
@@ -29,6 +30,7 @@ body {
   padding: 10px 25px;
   border-radius: 8px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+  z-index: 10;
 }
 
 .hud-item span {
@@ -47,6 +49,7 @@ body {
   border: 1px solid rgba(192, 192, 192, 0.25);
   border-radius: 8px;
   font-size: 0.95rem;
+  z-index: 10;
 }
 
 .control-group {
@@ -68,27 +71,35 @@ body {
   cursor: pointer;
 }
 
-/* Canvas 畫布區域 */
+/* Canvas 畫布區域（強制固定寬高與相對定位，防止跑版） */
 .game-container {
   position: relative;
   width: 800px;
   height: 500px;
+  flex-shrink: 0;
+  margin: 0 auto;
 }
 
 canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 800px;
+  height: 500px;
   background-color: #090A0D;
   border: 2px solid #C0C0C0;
   border-radius: 12px;
   cursor: crosshair;
   display: block;
   box-shadow: 0 0 20px rgba(0, 240, 255, 0.08);
+  z-index: 1;
 }
 
 canvas.locked {
   cursor: none;
 }
 
-/* 面板遮罩 (Overlays) */
+/* 面板遮罩 (Overlays) 強制疊在畫布正上方 */
 .overlay {
   position: absolute;
   top: 0;
@@ -103,6 +114,8 @@ canvas.locked {
   gap: 12px;
   border-radius: 12px;
   padding: 18px 20px;
+  z-index: 20;
+  pointer-events: auto;
 }
 
 .overlay h1 {
@@ -124,6 +137,7 @@ canvas.locked {
 
 .hidden {
   display: none !important;
+  pointer-events: none !important;
 }
 
 /* 準心圖片選擇器 */
@@ -170,13 +184,11 @@ canvas.locked {
   transition: all 0.18s ease;
 }
 
-/* 避免點到內部 SVG 或文字影響點擊事件 */
 .crosshair-btn svg,
 .crosshair-btn span {
   pointer-events: none;
 }
 
-/* 預設未選中時的 SVG 準心顏色 */
 .crosshair-btn .ch-main {
   stroke: #00F0FF;
 }
@@ -202,7 +214,6 @@ canvas.locked {
   transform: translateY(-2px);
 }
 
-/* 選中後的強烈視覺標記：亮青藍底色 + 深色高對比圖示 + 勾選標記 */
 .crosshair-btn.active {
   background: #00F0FF;
   color: #0D0F12;
@@ -277,7 +288,6 @@ canvas.locked {
   color: #C0C0C0;
 }
 
-/* 評價中的推薦按鈕連結 */
 .rank-link {
   display: inline-block;
   margin-top: 6px;
