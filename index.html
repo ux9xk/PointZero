@@ -26,10 +26,44 @@
   <div class="game-container">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- 開始畫面：直接選擇難度並開始 -->
+    <!-- 開始畫面：準心圖片選擇 + 難度直接開始 -->
     <div id="startOverlay" class="overlay">
       <h1>2D AIM TRAINER</h1>
-      <p class="hint-text">請選擇難度開始測試（開始後將鎖定游標，請直接移動滑鼠射擊，勿按 ESC）</p>
+      <p class="hint-text">請先選擇準心樣式，再點擊難度開始測試（開始後勿按 ESC）</p>
+
+      <!-- 準心圖片選項 -->
+      <div class="crosshair-picker">
+        <span class="picker-label">選擇準心：</span>
+        <div class="crosshair-options">
+          <button type="button" class="crosshair-btn active" data-crosshair="cross" title="十字準心">
+            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+              <line x1="8" y1="24" x2="19" y2="24" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <line x1="29" y1="24" x2="40" y2="24" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <line x1="24" y1="8" x2="24" y2="19" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <line x1="24" y1="29" x2="24" y2="40" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+            </svg>
+            <span>十字準心</span>
+          </button>
+
+          <button type="button" class="crosshair-btn" data-crosshair="dot" title="點準心">
+            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+              <circle cx="24" cy="24" r="6" fill="#00F0FF"/>
+              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+            </svg>
+            <span>點準心</span>
+          </button>
+
+          <button type="button" class="crosshair-btn" data-crosshair="circle" title="圓準心">
+            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+              <circle cx="24" cy="24" r="12" fill="none" stroke="#00F0FF" stroke-width="3"/>
+              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+            </svg>
+            <span>圓準心</span>
+          </button>
+        </div>
+      </div>
+
       <div class="diff-start-group">
         <button type="button" class="diff-start-btn" data-diff="easy">簡單 (0.8x)</button>
         <button type="button" class="diff-start-btn" data-diff="medium">中等 (1.0x)</button>
@@ -37,13 +71,47 @@
       </div>
     </div>
 
-    <!-- 結算畫面：可直接點選難度再次開始 -->
+    <!-- 結算畫面：可直接換準心並點選難度再次開始 -->
     <div id="endOverlay" class="overlay hidden">
       <h1>訓練完成</h1>
       <p>挑戰難度：<span id="finalDifficulty">中等 (1.0x)</span></p>
       <p>最終得分：<span id="finalScore">0</span></p>
       <p>命中率：<span id="finalAccuracy">0%</span></p>
       <div id="rankFeedback" class="rank-feedback"></div>
+
+      <!-- 準心圖片選項（結算畫面也能直接切換） -->
+      <div class="crosshair-picker compact">
+        <span class="picker-label">準心：</span>
+        <div class="crosshair-options">
+          <button type="button" class="crosshair-btn active" data-crosshair="cross" title="十字準心">
+            <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+              <line x1="8" y1="24" x2="19" y2="24" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <line x1="29" y1="24" x2="40" y2="24" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <line x1="24" y1="8" x2="24" y2="19" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <line x1="24" y1="29" x2="24" y2="40" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+            </svg>
+            <span>十字</span>
+          </button>
+
+          <button type="button" class="crosshair-btn" data-crosshair="dot" title="點準心">
+            <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+              <circle cx="24" cy="24" r="6" fill="#00F0FF"/>
+              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+            </svg>
+            <span>點</span>
+          </button>
+
+          <button type="button" class="crosshair-btn" data-crosshair="circle" title="圓準心">
+            <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+              <circle cx="24" cy="24" r="12" fill="none" stroke="#00F0FF" stroke-width="3"/>
+              <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+            </svg>
+            <span>圓</span>
+          </button>
+        </div>
+      </div>
+
       <div class="diff-start-group">
         <button type="button" class="diff-start-btn" data-diff="easy">簡單 (0.8x)</button>
         <button type="button" class="diff-start-btn" data-diff="medium">中等 (1.0x)</button>

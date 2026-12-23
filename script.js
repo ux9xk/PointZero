@@ -30,6 +30,7 @@ const DIFFICULTY_CONFIG = {
 };
 
 let currentDifficulty = 'medium';
+let currentCrosshair = 'cross'; // 'cross' | 'dot' | 'circle'
 
 class Target {
   constructor(x, y, radius, color, vx = 0, vy = 0, isHard = false) {
@@ -46,12 +47,11 @@ class Target {
   update() {
     if (this.vx === 0 && this.vy === 0) return;
 
-    // 困難模式下，每幀有小機率隨機微調速度與方向，增加不可預測性
     if (this.isHard && Math.random() < 0.025) {
       const config = DIFFICULTY_CONFIG.hard;
       const newSpeed = config.minSpeed + Math.random() * (config.maxSpeed - config.minSpeed);
       const currentAngle = Math.atan2(this.vy, this.vx);
-      const angleOffset = (Math.random() - 0.5) * 1.2; // 隨機偏轉角度
+      const angleOffset = (Math.random() - 0.5) * 1.2;
       const newAngle = currentAngle + angleOffset;
 
       this.vx = Math.cos(newAngle) * newSpeed;
@@ -111,6 +111,19 @@ if (sensInput) {
   });
 }
 
+// 綁定所有準心圖片選項按鈕（開始與結算畫面同步更新）
+const crosshairButtons = document.querySelectorAll('.crosshair-btn');
+crosshairButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const style = btn.dataset.crosshair;
+    if (!style) return;
+    currentCrosshair = style;
+    crosshairButtons.forEach(b => {
+      b.classList.toggle('active', b.dataset.crosshair === style);
+    });
+  });
+});
+
 // 依目前難度生成新目標
 function spawnTarget() {
   const config = DIFFICULTY_CONFIG[currentDifficulty];
@@ -124,7 +137,6 @@ function spawnTarget() {
   const isHard = currentDifficulty === 'hard';
 
   if (config.maxSpeed > 0) {
-    // 在 minSpeed 與 maxSpeed 之間隨機抽取速度
     const randomSpeed = config.minSpeed + Math.random() * (config.maxSpeed - config.minSpeed);
     const angle = Math.random() * Math.PI * 2;
     vx = Math.cos(angle) * randomSpeed;
@@ -134,33 +146,63 @@ function spawnTarget() {
   targets.push(new Target(x, y, radius, '#FF4655', vx, vy, isHard));
 }
 
-// 繪製高辨識度自訂準星
+// 依所選樣式繪製自訂準心
 function drawCrosshair() {
   ctx.save();
-  ctx.strokeStyle = '#00F0FF';
-  ctx.lineWidth = 2.5;
   ctx.shadowColor = '#00F0FF';
   ctx.shadowBlur = 6;
 
-  const size = 12;
-  const gap = 3;
+  if (currentCrosshair === 'dot') {
+    // 點準心
+    ctx.beginPath();
+    ctx.arc(crosshairX, crosshairY, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#00F0FF';
+    ctx.fill();
 
-  ctx.beginPath();
-  ctx.moveTo(crosshairX - size, crosshairY);
-  ctx.lineTo(crosshairX - gap, crosshairY);
-  ctx.moveTo(crosshairX + gap, crosshairY);
-  ctx.lineTo(crosshairX + size, crosshairY);
-  ctx.moveTo(crosshairX, crosshairY - size);
-  ctx.lineTo(crosshairX, crosshairY - gap);
-  ctx.moveTo(crosshairX, crosshairY + gap);
-  ctx.lineTo(crosshairX, crosshairY + size);
-  ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(crosshairX, crosshairY, 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+  } else if (currentCrosshair === 'circle') {
+    // 圓準心
+    ctx.beginPath();
+    ctx.arc(crosshairX, crosshairY, 10, 0, Math.PI * 2);
+    ctx.strokeStyle = '#00F0FF';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
 
-  ctx.shadowBlur = 0;
-  ctx.beginPath();
-  ctx.arc(crosshairX, crosshairY, 2, 0, Math.PI * 2);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(crosshairX, crosshairY, 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+  } else {
+    // 十字準心（預設）
+    ctx.strokeStyle = '#00F0FF';
+    ctx.lineWidth = 2.5;
+
+    const size = 12;
+    const gap = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(crosshairX - size, crosshairY);
+    ctx.lineTo(crosshairX - gap, crosshairY);
+    ctx.moveTo(crosshairX + gap, crosshairY);
+    ctx.lineTo(crosshairX + size, crosshairY);
+    ctx.moveTo(crosshairX, crosshairY - size);
+    ctx.lineTo(crosshairX, crosshairY - gap);
+    ctx.moveTo(crosshairX, crosshairY + gap);
+    ctx.lineTo(crosshairX, crosshairY + size);
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(crosshairX, crosshairY, 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+  }
+
   ctx.restore();
 }
 
@@ -170,13 +212,11 @@ function render() {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // 1. 更新並繪製所有目標
   targets.forEach(target => {
     target.update();
     target.draw();
   });
 
-  // 2. 繪製準星
   drawCrosshair();
 
   requestAnimationFrame(render);
