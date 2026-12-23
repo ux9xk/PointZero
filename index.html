@@ -4,17 +4,183 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PointZero - 2D 射擊訓練器</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background-color: #0D0F12;
+      color: #C0C0C0;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      padding: 20px;
+    }
+    .hud {
+      display: flex;
+      gap: 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      background: #15181E;
+      border: 1px solid rgba(192, 192, 192, 0.25);
+      padding: 10px 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+      z-index: 10;
+    }
+    .hud-item span { color: #00F0FF; text-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      padding: 8px 22px;
+      background: #15181E;
+      border: 1px solid rgba(192, 192, 192, 0.25);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      z-index: 10;
+    }
+    .control-group { display: flex; align-items: center; gap: 12px; }
+    #sensValue { color: #00F0FF; font-weight: bold; display: inline-block; width: 40px; text-align: right; }
+    .controls-bar input[type="range"] { accent-color: #FF4655; cursor: pointer; }
+    .game-container {
+      position: relative;
+      width: 800px;
+      height: 500px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 800px;
+      height: 500px;
+      background-color: #090A0D;
+      border: 2px solid #C0C0C0;
+      border-radius: 12px;
+      cursor: crosshair;
+      display: block;
+      z-index: 1;
+    }
+    canvas.locked { cursor: none; }
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(13, 15, 18, 0.94);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      border-radius: 12px;
+      padding: 18px 20px;
+      z-index: 20;
+    }
+    .overlay h1 { color: #C0C0C0; letter-spacing: 2px; }
+    .hint-text { font-size: 0.9rem; color: rgba(192, 192, 192, 0.75); text-align: center; }
+    .overlay p span { color: #00F0FF; font-weight: bold; }
+    .hidden { display: none !important; }
+    .crosshair-picker { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0; }
+    .crosshair-picker.compact { flex-direction: row; gap: 10px; }
+    .picker-label { font-size: 0.95rem; color: #C0C0C0; font-weight: bold; }
+    .crosshair-options { display: flex; gap: 14px; }
+    .crosshair-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 96px;
+      padding: 12px 8px;
+      background: #15181E;
+      color: #C0C0C0;
+      border: 2px solid rgba(192, 192, 192, 0.3);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+      transition: all 0.15s ease;
+    }
+    .crosshair-btn svg, .crosshair-btn span { pointer-events: none; }
+    .crosshair-btn .ch-main { stroke: #00F0FF; }
+    .crosshair-btn .ch-fill { fill: #00F0FF; }
+    .crosshair-btn .ch-dot { fill: #FFFFFF; }
+    .crosshair-picker.compact .crosshair-btn { flex-direction: row; width: auto; padding: 6px 14px; gap: 6px; font-size: 0.85rem; }
+    .crosshair-btn:hover { border-color: #00F0FF; background: #1D2430; color: #FFFFFF; }
+    .crosshair-btn.active {
+      background: #00F0FF;
+      color: #0D0F12;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.75);
+    }
+    .crosshair-btn.active .ch-main { stroke: #0D0F12; }
+    .crosshair-btn.active .ch-fill { fill: #0D0F12; }
+    .crosshair-btn.active .ch-dot { fill: #FF4655; }
+    .crosshair-btn.active::after {
+      content: "✓";
+      position: absolute;
+      top: 4px;
+      right: 7px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #0D0F12;
+    }
+    .crosshair-picker.compact .crosshair-btn.active::after { position: static; margin-left: 2px; }
+    .diff-start-group { display: flex; gap: 16px; margin-top: 6px; }
+    .diff-start-btn {
+      padding: 12px 24px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      background: #FF4655;
+      color: #FFFFFF;
+      border: 1px solid #FF4655;
+      border-radius: 6px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 0 12px rgba(255, 70, 85, 0.4);
+    }
+    .diff-start-btn:hover { background: transparent; color: #00F0FF; border-color: #00F0FF; }
+    .rank-feedback {
+      text-align: center;
+      max-width: 85%;
+      padding: 10px 18px;
+      background: rgba(21, 24, 30, 0.95);
+      border: 1px solid rgba(192, 192, 192, 0.3);
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #C0C0C0;
+    }
+    .rank-link {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 16px;
+      color: #00F0FF;
+      border: 1px solid #00F0FF;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    .rank-link:hover { background: #00F0FF; color: #0D0F12; }
+  </style>
 </head>
 <body>
-  <!-- 頂部數據狀態欄 -->
   <div class="hud">
     <div class="hud-item">得分: <span id="score">0</span></div>
     <div class="hud-item">時間: <span id="timer">30</span>s</div>
     <div class="hud-item">命中率: <span id="accuracy">100</span>%</div>
   </div>
 
-  <!-- 靈敏度設定列 -->
   <div class="controls-bar">
     <div class="control-group">
       <label for="sensInput">靈敏度倍率: <span id="sensValue">1.00</span></label>
@@ -22,48 +188,29 @@
     </div>
   </div>
 
-  <!-- 遊戲區域 -->
   <div class="game-container">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- 開始畫面：準心圖片選擇 + 難度直接開始 -->
     <div id="startOverlay" class="overlay">
       <h1>2D AIM TRAINER</h1>
       <p class="hint-text">請先選擇準心樣式，再點擊難度開始測試（開始後勿按 ESC）</p>
-
-      <!-- 準心圖片選項 -->
       <div class="crosshair-picker">
         <span class="picker-label">選擇準心：</span>
         <div class="crosshair-options">
-          <button type="button" class="crosshair-btn active" data-crosshair="cross" title="十字準心">
-            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <line class="ch-main" x1="8" y1="24" x2="19" y2="24" stroke-width="3.5" stroke-linecap="round"/>
-              <line class="ch-main" x1="29" y1="24" x2="40" y2="24" stroke-width="3.5" stroke-linecap="round"/>
-              <line class="ch-main" x1="24" y1="8" x2="24" y2="19" stroke-width="3.5" stroke-linecap="round"/>
-              <line class="ch-main" x1="24" y1="29" x2="24" y2="40" stroke-width="3.5" stroke-linecap="round"/>
-              <circle class="ch-dot" cx="24" cy="24" r="2.5"/>
-            </svg>
+          <button type="button" class="crosshair-btn active" data-crosshair="cross">
+            <svg viewBox="0 0 48 48" width="44" height="44"><line class="ch-main" x1="8" y1="24" x2="19" y2="24" stroke-width="3.5" stroke-linecap="round"/><line class="ch-main" x1="29" y1="24" x2="40" y2="24" stroke-width="3.5" stroke-linecap="round"/><line class="ch-main" x1="24" y1="8" x2="24" y2="19" stroke-width="3.5" stroke-linecap="round"/><line class="ch-main" x1="24" y1="29" x2="24" y2="40" stroke-width="3.5" stroke-linecap="round"/><circle class="ch-dot" cx="24" cy="24" r="2.5"/></svg>
             <span>十字準心</span>
           </button>
-
-          <button type="button" class="crosshair-btn" data-crosshair="dot" title="點準心">
-            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <circle class="ch-fill" cx="24" cy="24" r="7"/>
-              <circle class="ch-dot" cx="24" cy="24" r="2.5"/>
-            </svg>
+          <button type="button" class="crosshair-btn" data-crosshair="dot">
+            <svg viewBox="0 0 48 48" width="44" height="44"><circle class="ch-fill" cx="24" cy="24" r="7"/><circle class="ch-dot" cx="24" cy="24" r="2.5"/></svg>
             <span>點準心</span>
           </button>
-
-          <button type="button" class="crosshair-btn" data-crosshair="circle" title="圓準心">
-            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <circle class="ch-main" cx="24" cy="24" r="12" fill="none" stroke-width="3.5"/>
-              <circle class="ch-dot" cx="24" cy="24" r="2.5"/>
-            </svg>
+          <button type="button" class="crosshair-btn" data-crosshair="circle">
+            <svg viewBox="0 0 48 48" width="44" height="44"><circle class="ch-main" cx="24" cy="24" r="12" fill="none" stroke-width="3.5"/><circle class="ch-dot" cx="24" cy="24" r="2.5"/></svg>
             <span>圓準心</span>
           </button>
         </div>
       </div>
-
       <div class="diff-start-group">
         <button type="button" class="diff-start-btn" data-diff="easy">簡單 (0.8x)</button>
         <button type="button" class="diff-start-btn" data-diff="medium">中等 (1.0x)</button>
@@ -71,20 +218,14 @@
       </div>
     </div>
 
-    <!-- 結算畫面：可直接換準心並點選難度再次開始 -->
     <div id="endOverlay" class="overlay hidden">
       <h1>訓練完成</h1>
       <p>挑戰難度：<span id="finalDifficulty">中等 (1.0x)</span></p>
       <p>最終得分：<span id="finalScore">0</span></p>
       <p>命中率：<span id="finalAccuracy">0%</span></p>
       <div id="rankFeedback" class="rank-feedback"></div>
-
-      <!-- 準心圖片選項（結算畫面也能直接切換） -->
       <div class="crosshair-picker compact">
         <span class="picker-label">準心：</span>
         <div class="crosshair-options">
-          <button type="button" class="crosshair-btn active" data-crosshair="cross" title="十字準心">
-            <svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
-              <line class="ch-main" x1="8" y1="24" x2="19" y2="24" stroke-width="3.5" stroke-linecap="round"/>
-              <line class="ch-main" x1="29" y1="24" x2="40" y2="24" stroke-width="3.5" stroke-linecap="round"/>
-              <line class="ch-main" x1="24" y1="8" x2="
+          <button type="button" class="crosshair-btn active" data-crosshair="cross">
+            <svg viewBox="0 0 48 48" width="28" height="28"><line class="ch-main" x1="8" y1="24" x2="19" y2="24" stroke-width="3.5" stroke-linecap="round"/><line class="ch-main" x1="29" y1="24" x2="40" y2="24" stroke-width="3.5" stroke-linecap="round"/><line class="ch-main" x1="24" y1="8" x2="24" y2="19" stroke-width="3.5" stroke-linecap="round"/><line class="ch-main" x1="24" y1="29" x2="24" y2="40" stroke-width="3.5" stroke
